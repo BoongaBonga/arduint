@@ -17,9 +17,13 @@
         "id": "arduint",
         "aliases": ["Arduint", "arduint"],
         "extensions": [
-          ".ardi"
+          ".ardt"
         ],
-        "configuration": "./language-configuration.json"
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/arduint-light.webp",
+          "dark": "./icons/arduint-dark.webp"
+        }
       }
     ],
     "grammars": [

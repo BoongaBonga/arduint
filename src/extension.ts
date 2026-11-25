@@ -1,10 +1,14 @@
 import * as vscode from 'vscode';
 import * as cp from 'child_process';
 import * as path from 'path';
+import { AnsiOutputTerminal } from './outputTerminal';
 
 let diagnosticCollection: vscode.DiagnosticCollection;
 let activeProgramProcess: cp.ChildProcess | undefined;
+let activeProgramDocument: vscode.TextDocument | undefined;
 let programRunReserved = false;
+
+let COMport = "COM4";
 
 export function activate(context: vscode.ExtensionContext) {
     //Create a diagnosticsCollection for arduint
@@ -21,14 +25,15 @@ export function activate(context: vscode.ExtensionContext) {
     );
 
     // Make a 'print lexer output' command
-    const outputChannel = vscode.window.createOutputChannel('Arduint');
-    context.subscriptions.push(outputChannel);
+    // Create output window for child process
+    const outputTerminal = new AnsiOutputTerminal("Arduint output");
+    context.subscriptions.push(outputTerminal);
 
-    let disposable = runArduint(context, outputChannel, 'arduint.runLexer', ["-ml", "-ds", "-dp"]);
+    let disposable = runArduint(context, outputTerminal, 'arduint.runLexer', ["-ml", "-ds", "-dp"]);
     context.subscriptions.push(disposable);
-    let disposable2 = runArduint(context, outputChannel, 'arduint.runProgram', ["-mr"], true);
+    let disposable2 = runArduint(context, outputTerminal, 'arduint.runProgram', ["-mr"], true);
     context.subscriptions.push(disposable2);
-    let disposable3 = runArduint(context, outputChannel, 'arduint.debugProgram', ["-mr", "-ds", "-dp", "-dv"], true);
+    let disposable3 = runArduint(context, outputTerminal, 'arduint.debugProgram', ["-mr", "-ds", "-dp", "-dv"], true);
     context.subscriptions.push(disposable3);
     context.subscriptions.push(
         vscode.commands.registerCommand('arduint.stopProgram', () => {
@@ -36,14 +41,16 @@ export function activate(context: vscode.ExtensionContext) {
                 return;
             }
 
-            outputChannel.appendLine('\nStopping Arduint program...');
+            outputTerminal.clear();
+
+            outputTerminal.appendLine('\nStopping Arduint program...');
             try {
                 if (!activeProgramProcess.kill('SIGINT')) {
-                    outputChannel.appendLine('Could not send an interrupt to the Arduint process.');
+                    outputTerminal.appendLine('Could not send an interrupt to the Arduint process.');
                 }
             } catch (error) {
                 const message = error instanceof Error ? error.message : String(error);
-                outputChannel.appendLine(`Failed to stop Arduint program: ${message}`);
+                outputTerminal.appendLine(`Failed to stop Arduint program: ${message}`);
             }
         })
     );
@@ -161,7 +168,7 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(completionProvider);
 }
 
-function runArduint(context: vscode.ExtensionContext, outputChannel: vscode.OutputChannel, command: string, flags: string[], isProgram = false): vscode.Disposable {
+function runArduint(context: vscode.ExtensionContext, outputTerminal: AnsiOutputTerminal, command: string, flags: string[], isProgram = false): vscode.Disposable {
     return vscode.commands.registerCommand(command, async () => {
         if (isProgram && programRunReserved) {
             vscode.window.showInformationMessage('An Arduint program is already running. Press Ctrl+C to stop it.');
@@ -176,7 +183,7 @@ function runArduint(context: vscode.ExtensionContext, outputChannel: vscode.Outp
 
         const document = editor.document;
         if (document.languageId !== 'arduint' || document.uri.scheme !== 'file') {
-            vscode.window.showErrorMessage('Open a saved Arduint (.ardi) file to run through the lexer.');
+            vscode.window.showErrorMessage('Open a saved Arduint (.ardt) file to run through the lexer.');
             return null;
         }
 
@@ -195,43 +202,71 @@ function runArduint(context: vscode.ExtensionContext, outputChannel: vscode.Outp
             const lexerPath = context.asAbsolutePath(path.join('bin', 'arduint.exe'));
             const filePath = document.uri.fsPath;
 
-            outputChannel.clear();
-            outputChannel.show(true);
-            outputChannel.appendLine(`Running lexer on: ${path.basename(filePath)}...\n`);
+            outputTerminal.clear();
+            outputTerminal.show(true);
+            outputTerminal.appendLine(`\x1b[47m * \x1b[m Running Arduint on: ${path.basename(filePath)}...\n`);
 
-            const child = cp.spawn(lexerPath, [...flags, filePath]);
+            // Include COM port
+            let child;
+            if(COMport !== ""){
+                child = cp.spawn(lexerPath, [...flags, filePath, "-p", COMport]);
+            }else{
+                child = cp.spawn(lexerPath, [...flags, filePath]);
+            }
+
             if (isProgram) {
                 activeProgramProcess = child;
-                void vscode.commands.executeCommand('setContext', 'arduint.programRunning', true);
+                activeProgramDocument = document;
+
+                void vscode.commands.executeCommand(
+                    'setContext',
+                    'arduint.programRunning',
+                    true
+                );
             }
 
             child.stdout.on('data', (data)=>{
-                outputChannel.append(data.toString());
+                outputTerminal.append(data.toString());
             });
+
+            let stderrBuffer = '';
 
             child.stderr.on('data', (data) => {
-                outputChannel.append(`${data.toString()}`);
+                const error = data.toString();
+                outputTerminal.append(`${error}`);
+
+                stderrBuffer += error;
             });
 
-            child.on('error', (error) => {
-                outputChannel.appendLine(`Failed to start lexer: ${error.message}`);
-                if (isProgram) {
+            child.on('error', (code) => {
+                outputTerminal.appendLine(`Failed to start program: ${code.message}`);
+
+                if (isProgram && activeProgramDocument) {
                     finishProgramRun(child);
                 }
+                outputTerminal.enableCloseOnKeypress("\x1b[47m * \x1b[m Terminal will be reused by tasks. Press any key to close it.");
             });
 
             child.on('close', (code) => {
-                outputChannel.appendLine(`\nLexer process exited with code ${code}`);
                 if (isProgram) {
+                    diagnoseRuntimeErrors(document, stderrBuffer);
                     finishProgramRun(child);
                 }
+
+                outputTerminal.appendLine(
+                    `\nLexer process exited with code ${code}`
+                );
+
+                outputTerminal.enableCloseOnKeypress(
+                    "\x1b[47m * \x1b[m Terminal will be reused by tasks. Press any key to close it."
+                );
             });
         } catch (error) {
             if (isProgram) {
                 finishProgramRun();
             }
             const message = error instanceof Error ? error.message : String(error);
-            outputChannel.appendLine(`Failed to run Arduint: ${message}`);
+            outputTerminal.appendLine(`Failed to run Arduint: ${message}`);
         }
     });
 }
@@ -242,8 +277,91 @@ function finishProgramRun(child?: cp.ChildProcess) {
     }
 
     activeProgramProcess = undefined;
+    activeProgramDocument = undefined;
     programRunReserved = false;
     void vscode.commands.executeCommand('setContext', 'arduint.programRunning', false);
+}
+
+function stripAnsiEscapeCodes(output: string): string {
+    return output.replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, '');
+}
+
+function diagnoseRuntimeErrors(
+    document: vscode.TextDocument,
+    error: string
+) {
+    const diagnostics: vscode.Diagnostic[] = [];
+    const globalErrors: string[] = [];
+    const plainError = stripAnsiEscapeCodes(error);
+
+    const errorRegEx =
+        /\((\d+)-(-?\d+|\?):(\d+)-(-?\d+|\?)\)\s*\[(Error|Warning)\]:\s*([\s\S]*?)(?=\r?\n\(\d+-(?:-?\d+|\?):\d+-(?:-?\d+|\?)\)\s*\[(?:Error|Warning)\]:|$)/g;
+
+    let match;
+
+    while ((match = errorRegEx.exec(plainError)) !== null) {
+        const lineStart = parseInt(match[1], 10);
+        const colStart = match[2];
+        const lineEnd = parseInt(match[3], 10);
+        const colEnd = match[4];
+
+        const severity = match[5] === "Warning"
+            ? vscode.DiagnosticSeverity.Warning
+            : vscode.DiagnosticSeverity.Error;
+
+        const message = match[6].trim();
+
+        // (0-0:0-0) means there is no source location
+        if (lineStart === 0 && lineEnd === 0) {
+            globalErrors.push(message);
+            continue;
+        }
+
+        // Convert to zero-based line numbers
+        const startLine = Math.max(0, lineStart - 1);
+        const endLine = Math.max(0, lineEnd - 1);
+
+        // Ignore invalid line numbers
+        if (startLine >= document.lineCount ||
+            endLine >= document.lineCount) {
+            globalErrors.push(message);
+            continue;
+        }
+
+        // Unknown columns mean underline the entire affected line(s)
+        const startColumn = colStart === "?"
+            ? 0
+            : Math.max(0, parseInt(colStart, 10));
+
+        const endColumn = colEnd === "?"
+            ? document.lineAt(endLine).text.length
+            : Math.max(0, parseInt(colEnd, 10));
+
+        const range = document.validateRange(
+            new vscode.Range(
+                startLine,
+                startColumn,
+                endLine,
+                endColumn
+            )
+        );
+
+        const diagnostic = new vscode.Diagnostic(
+            range,
+            message,
+            severity
+        );
+
+        diagnostics.push(diagnostic);
+    }
+
+    // Apply diagnostics to the document
+    diagnosticCollection.set(document.uri, diagnostics);
+
+    // Report errors that have no source location
+    for (const message of globalErrors) {
+        vscode.window.showErrorMessage(message);
+    }
 }
 
 function runLexerAndReportErrors(document: vscode.TextDocument, context: vscode.ExtensionContext) {
@@ -252,12 +370,13 @@ function runLexerAndReportErrors(document: vscode.TextDocument, context: vscode.
 
     cp.execFile(lexerPath, [filePath, "-ml"], (error, stdout, stderr) => {
         const diagnostics: vscode.Diagnostic[] = [];
+        const plainError = stripAnsiEscapeCodes(stderr);
 
-        if(stderr){
+        if(plainError){
             const errorRegEx = /\((\d+)-(-?\d+):(\d+)-(-?\d+)\)\s*\[(Error|Warning)\]:\s*([\s\S]*?)(?=\r?\n\(\d+-(?:-?\d+):\d+-(?:-?\d+)\)\s*\[(?:Error|Warning)\]:|$)/g;
             let match;
 
-            while ((match = errorRegEx.exec(stderr)) !== null) {
+            while ((match = errorRegEx.exec(plainError)) !== null) {
                 let lineStart = Math.max(0, parseInt(match[1], 10) - 1);
                 let colStart  = Math.max(0, parseInt(match[2], 10));
                 let lineEnd   = Math.max(0, parseInt(match[3], 10) - 1);
