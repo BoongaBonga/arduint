@@ -2,7 +2,7 @@
   "name": "arduint",
   "displayName": "Arduint",
   "description": "Language support and executing features for the Arduino interpreter language. \nA language to make Arduino accesible to all without having to program using blocks. (We're not babies)",
-  "version": "0.0.1",
+  "version": "0.0.3",
   "icon": "./icons/arduint-dark.png",
   "repository": 
   {
