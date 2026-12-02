@@ -1,71 +1,67 @@
 # arduint README
 
-This is the README for your extension "arduint". After writing up a brief description, we recommend including the following sections.
+This extension adds support for the Arduint language into vscode.
+Arduint is a programming language designed specifically to make programming Arduino more accessible to people, while not having to play with blocks like babies.
 
 ## Features
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+This language features a built-in runtime so you can easily run and test your code with just the click of a button.
 
-For example if there is an image subfolder under your extension project workspace:
+How it works:
 
-\!\[feature X\]\(images/feature-x.png\)
+To make a program:
+you firstly create a new file with the '.ardt' file extension.
+\!\[make program file\]\(images/makeFile.png\)
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+Afterwards, you can start writing code. Try out this example script for a blinking LED:
+\!\[write program\]\(images/writeProgram.png\)
+
+Once you're done, select an Arduino COM port in the bottom-left task bar.
+\!\[select port\]\(images/selectPort.png\)
+
+To run your program now, simply click on the "run" button in the top-right or press ctrl+alt+R
+(while being focussed on your program document with your cursor.)
+\!\[run program\]\(images/runProgramBtn.png\)
+
+And finally, once you're done with running your program you can press the stop button next to it to close down, or simply press ctrl+C with your cursor focussed on your program document.
+\!\[close program\]\(images/closeProgram.png\)
 
 ## Requirements
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
-
-## Extension Settings
-
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
-
-For example:
-
-This extension contributes the following settings:
-
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
+Only works on Windows for now.
 
 ## Known Issues
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+When declaring variables in branch statements (if/else/switch/...), if blocks ('{}') are not used it will lead to parsing errors due to my primitive parser at the moment. This will be fixed in the near future.
 
 ## Release Notes
 
-Users appreciate release notes as you update your extension.
+First release, very early and still lots of bugs i assume.
 
-### 1.0.0
+### 0.0.1
 
-Initial release of ...
+Initial release of Arduint.
 
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
+- Running VM
+- Basic error detection
 
 ## Following extension guidelines
 
 Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
 
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
+- [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
 
 ## Working with Markdown
 
 You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
 
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
+- Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
+- Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
+- Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
 
 ## For more information
 
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
+- [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
+- [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
 
 **Enjoy!**
