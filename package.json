@@ -3,6 +3,14 @@
   "displayName": "Arduint",
   "description": "Language support and executing features for the Arduino interpreter language. \nA language to make Arduino accesible to all without having to program using blocks. (We're not babies)",
   "version": "0.0.1",
+  "icon": "./icons/arduint-dark.png",
+  "repository": 
+  {
+    "type": "git",
+    "url": "https://github.com/BoongaBonga/arduint"
+  },
+  "license": "GPL-2.0-only",
+  "publisher": "BoongaBonga",
   "engines": {
     "vscode": "^1.140.0"
   },
