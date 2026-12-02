@@ -15,7 +15,10 @@
     "languages": [
       {
         "id": "arduint",
-        "aliases": ["Arduint", "arduint"],
+        "aliases": [
+          "Arduint",
+          "arduint"
+        ],
         "extensions": [
           ".ardt"
         ],
@@ -40,15 +43,22 @@
       },
       {
         "command": "arduint.runProgram",
-        "title": "Arduino Interpreter: Run program"
+        "title": "Arduino Interpreter: Run program",
+        "icon": "$(play)"
       },
       {
         "command": "arduint.debugProgram",
-        "title": "Arduino Interpreter: Debug program"
+        "title": "Arduino Interpreter: Debug program",
+        "icon": "$(debug-start)"
       },
       {
         "command": "arduint.stopProgram",
-        "title": "Arduino Interpreter: Stop program"
+        "title": "Arduino Interpreter: Stop program",
+        "icon": "$(stop)"
+      },
+      {
+        "command": "arduint.selectCOMPort",
+        "title": "Arduint: Select COM Port"
       }
     ],
     "keybindings": [
@@ -72,7 +82,26 @@
         "key": "ctrl+c",
         "when": "(editorTextFocus || outputFocus) && arduint.programRunning"
       }
-    ]
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "arduint.runProgram",
+          "when": "editorLangId == arduint",
+          "group": "navigation"
+        },
+        {
+          "command": "arduint.debugProgram",
+          "when": "editorLangId == arduint",
+          "group": "navigation"
+        },
+        {
+          "command": "arduint.stopProgram",
+          "when": "editorLangId == arduint",
+          "group": "navigation"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
@@ -83,17 +112,23 @@
     "test": "vscode-test"
   },
   "devDependencies": {
-    "@types/vscode": "^1.140.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
-    "typescript-eslint": "^8.61.1",
+    "@types/vscode": "^1.140.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.0.0",
     "eslint": "^10.5.0",
     "typescript": "^6.0.3",
-    "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.0.0"
+    "typescript-eslint": "^8.61.1"
   },
   "overrides": {
     "diff": "^8.0.4",
     "serialize-javascript": "^7.0.6"
+  },
+  "dependencies": {
+    "serialport": "^13.0.0"
+  },
+  "allowScripts": {
+    "@serialport/bindings-cpp@13.0.0": true
   }
 }

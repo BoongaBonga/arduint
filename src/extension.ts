@@ -2,15 +2,30 @@ import * as vscode from 'vscode';
 import * as cp from 'child_process';
 import * as path from 'path';
 import { AnsiOutputTerminal } from './outputTerminal';
+import { SerialPort } from 'serialport';
 
 let diagnosticCollection: vscode.DiagnosticCollection;
 let activeProgramProcess: cp.ChildProcess | undefined;
 let activeProgramDocument: vscode.TextDocument | undefined;
 let programRunReserved = false;
 
-let COMport = "COM4";
+let COMport = "";
 
 export function activate(context: vscode.ExtensionContext) {
+    //Create a COM port dropdown menu
+    context.subscriptions.push(
+        vscode.commands.registerCommand(
+            'arduint.selectCOMPort',
+            () => selectCOMPort(context)
+        )
+    );
+    //And status bar
+    createCOMPortStatusBar(context);
+    //And retrieve the last COM port
+    COMport = context.globalState.get<string>(
+        "arduint.COMport"
+    ) ?? "";
+
     //Create a diagnosticsCollection for arduint
     diagnosticCollection = vscode.languages.createDiagnosticCollection('Arduint');
     context.subscriptions.push(diagnosticCollection);
@@ -40,8 +55,6 @@ export function activate(context: vscode.ExtensionContext) {
             if (!activeProgramProcess) {
                 return;
             }
-
-            outputTerminal.clear();
 
             outputTerminal.appendLine('\nStopping Arduint program...');
             try {
@@ -413,6 +426,95 @@ function runLexerAndReportErrors(document: vscode.TextDocument, context: vscode.
         //Apply to file
         diagnosticCollection.set(document.uri, diagnostics);
     });
+}
+
+
+let comPortStatusBar: vscode.StatusBarItem;
+
+function createCOMPortStatusBar(
+    context: vscode.ExtensionContext
+) {
+    comPortStatusBar = vscode.window.createStatusBarItem(
+        vscode.StatusBarAlignment.Left,
+        100
+    );
+
+    comPortStatusBar.command = 'arduint.selectCOMPort';
+
+    context.subscriptions.push(comPortStatusBar);
+
+    updateCOMPortStatusBar(context);
+}
+
+function updateCOMPortStatusBar(
+    context: vscode.ExtensionContext
+) {
+    const port = context.globalState.get<string>(
+        "arduint.COMport"
+    );
+
+    comPortStatusBar.text = port
+        ? `$(plug) Arduint: ${port}`
+        : `$(plug) Arduint: No port selected`;
+
+    comPortStatusBar.tooltip = "Click to select Arduino COM port";
+
+    comPortStatusBar.show();
+}
+
+
+async function selectCOMPort(context: vscode.ExtensionContext) {
+
+    const items = await getAvailablePorts();
+
+    if (items.length === 0) {
+        vscode.window.showWarningMessage(
+            "No serial ports detected."
+        );
+        return;
+    }
+
+    const selected = await vscode.window.showQuickPick(
+        items,
+        {placeHolder: "Select your Arduino COM port"}
+    );
+
+    if (!selected) {
+        return;
+    }
+
+    // Save the selected port
+    COMport = selected.label;
+    await context.globalState.update(
+        "arduint.COMport",
+        COMport
+    );
+
+    updateCOMPortStatusBar(context);
+
+    vscode.window.showInformationMessage(
+        `Selected Arduino port: ${COMport}`
+    );
+}
+
+async function getAvailablePorts(): Promise<vscode.QuickPickItem[]> {
+    try {
+        const ports = await SerialPort.list();
+
+        const items: vscode.QuickPickItem[] = ports.map(port => ({
+            label: port.path,
+            description: port.manufacturer ?? "Unknown manufacturer"
+        }));
+
+        return items;
+
+    } catch (error) {
+        vscode.window.showErrorMessage(
+            `Could not retrieve COM ports: ${error}`
+        );
+
+        return [];
+    }
 }
 
 export function deactivate() {}
