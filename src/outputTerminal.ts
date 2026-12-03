@@ -7,6 +7,7 @@ export class AnsiOutputTerminal {
     private isOpen = false;
     private buffer: string[] = [];
     private closeOnNextKeypress = false;
+    private inputHandler: ((data: string) => void) | undefined;
 
     constructor(private name: string) {}
 
@@ -29,13 +30,17 @@ export class AnsiOutputTerminal {
                     this.isOpen = false;
                     this.terminal = undefined;
                     this.closeOnNextKeypress = false;
+                    this.inputHandler = undefined;
                 },
                 handleInput: (data: string) => {
                     // Fires whenever the user types anything while the terminal is focused
                     if (this.closeOnNextKeypress) {
                         this.closeOnNextKeypress = false;
                         this.close();
+                        return;
                     }
+
+                    this.inputHandler?.(data);
                 }
             };
 
@@ -61,6 +66,10 @@ export class AnsiOutputTerminal {
         this.append(text + '\n');
     }
 
+    public setInputHandler(handler: ((data: string) => void) | undefined): void {
+        this.inputHandler = handler;
+    }
+
     public clear(): void {
         this.closeOnNextKeypress = false;
         if (this.isOpen) {
@@ -71,6 +80,7 @@ export class AnsiOutputTerminal {
     }
 
     public enableCloseOnKeypress(prompt = '\r\n\x1b[90mPress any key to close this terminal...\x1b[0m'): void {
+        this.inputHandler = undefined;
         if (prompt) {
             this.append(prompt);
         }
@@ -84,6 +94,7 @@ export class AnsiOutputTerminal {
         this.terminal?.dispose();
         this.terminal = undefined;
         this.isOpen = false;
+        this.inputHandler = undefined;
     }
 
     public dispose(): void {

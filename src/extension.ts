@@ -216,7 +216,7 @@ function runArduint(context: vscode.ExtensionContext, outputTerminal: AnsiOutput
             const filePath = document.uri.fsPath;
 
             outputTerminal.clear();
-            outputTerminal.show(true);
+            outputTerminal.show(!isProgram);
             outputTerminal.appendLine(`\x1b[47m * \x1b[m Running Arduint on: ${path.basename(filePath)}...\n`);
 
             // Include COM port
@@ -230,6 +230,29 @@ function runArduint(context: vscode.ExtensionContext, outputTerminal: AnsiOutput
             if (isProgram) {
                 activeProgramProcess = child;
                 activeProgramDocument = document;
+
+                let inputLine = '';
+                outputTerminal.setInputHandler((data) => {
+                    for (const character of data.replace(/\r\n/g, '\n')) {
+                        if (character === '\x03') {
+                            inputLine = '';
+                            outputTerminal.append('^C\r\n');
+                            void vscode.commands.executeCommand('arduint.stopProgram');
+                        } else if (character === '\r' || character === '\n') {
+                            outputTerminal.append('\r\n');
+                            child.stdin.write(`${inputLine}\n`);
+                            inputLine = '';
+                        } else if (character === '\x7f' || character === '\b') {
+                            if (inputLine.length > 0) {
+                                inputLine = Array.from(inputLine).slice(0, -1).join('');
+                                outputTerminal.append('\b \b');
+                            }
+                        } else if (character >= ' ') {
+                            inputLine += character;
+                            outputTerminal.append(character);
+                        }
+                    }
+                });
 
                 void vscode.commands.executeCommand(
                     'setContext',
@@ -250,6 +273,12 @@ function runArduint(context: vscode.ExtensionContext, outputTerminal: AnsiOutput
 
                 stderrBuffer += error;
             });
+
+            if (isProgram) {
+                child.stdin.on('error', (error) => {
+                    outputTerminal.appendLine(`Failed to send input to program: ${error.message}`);
+                });
+            }
 
             child.on('error', (code) => {
                 outputTerminal.appendLine(`Failed to start program: ${code.message}`);

@@ -38,7 +38,7 @@ When declaring variables in branch statements (if/else/switch/...), if blocks ('
 
 First release, very early and still lots of bugs i assume.
 
-### 0.0.3
+### 0.0.4
 
 Fixed a critical bug that wouldn't allow you to upload stuff to the Arduino
 
