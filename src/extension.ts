@@ -97,66 +97,21 @@ export function activate(context: vscode.ExtensionContext) {
                     }
 
                     const functions = [
-                        {
-                            name: 'setPin',
-                            args: ' ${1:pin} to ${2:value}',
-                            detail: 'Set any output pin'
-                        },
-                        {
-                            name: 'readPin',
-                            args: ' ${1:pin}',
-                            detail: 'Read any input pin'
-                        },
-                        {
-                            name: 'delay',
-                            args: ' ${1:ms}',
-                            detail: 'Pause execution'
-                        },
-                        {
-                            name: 'delayMicros',
-                            args: ' ${1:µs}',
-                            detail: 'Pause execution'
-                        },
-                        {
-                            name: 'getTime',
-                            args: '',
-                            detail: 'Get elapsed time in ms'
-                        },
-                        {
-                            name: 'print',
-                            args: ' ${1:expression}',
-                            detail: 'Print to console'
-                        },
-                        {
-                            name: 'define',
-                            args: ' ${1:name} as ${2:value}',
-                            detail: 'Assign a name to a value'
-                        },
-                        {
-                            name: 'for',
-                            args: '(${1:initialiser} ; ${2:condition} ; ${3:increment}) {\n${4:// Do something}\n}',
-                            detail: 'Repeat a specified amount of times.'
-                        },
-                        {
-                            name: 'while',
-                            args: ' ${1:condition} {\n${4://Do something}\n}',
-                            detail: 'Repeat while a condition is true.'
-                        },
-                        {
-                            name: 'do',
-                            args: ' {\n${1:// Do something}\n} while ${2:contition}',
-                            detail: 'Repeat at least once.'
-                        },
-                        {
-                            name: 'loop',
-                            args: ' {\n${4://Do something}\n}',
-                            detail: 'Repeat forever.'
-                        },
-                        {
-                            name: 'switch',
-                            args: ' ${1:value} {\ncase ${2:case1}: ${3://Do something}, \ndefault: \n}',
-                            detail: 'Execute code depending on a given value.'
-                        }
+                        { name: 'setPin', args: ' ${1:pin} to ${2:value}', detail: 'Set any output pin'},
+                        { name: 'readPin', args: ' ${1:pin}', detail: 'Read any input pin'},
+                        { name: 'delay', args: ' ${1:ms}', detail: 'Pause execution'},
+                        { name: 'clock', args: '()', detail: 'Get elapsed time in seconds'},
+                        { name: 'print', args: ' ${1:expression}', detail: 'Print to console'},
+                        { name: 'define', args: ' ${1:name} as ${2:value}', detail: 'Assign a name to a value'},
+                        { name: 'for', args: '(${1:initialiser}; ${2:condition}; ${3:increment}) {\n\t${4:// Do something}\n}', detail: 'Repeat a specified amount of times.'},
+                        { name: 'while', args: ' ${1:condition} {\n\t${4://Do something}\n}', detail: 'Repeat while a condition is true.'},
+                        { name: 'do', args: ' {\n\t${1:// Do something}\n} while ${2:contition}', detail: 'Repeat at least once.'},
+                        { name: 'loop', args: ' {\n\t${4://Do something}\n}', detail: 'Repeat forever.'},
+                        { name: 'switch', args: ' ${1:value} {\n\tcase ${2:case1}: ${3://Do something}, \n\tdefault: \n}', detail: 'Execute code depending on a given value.'},
+                        { name: 'prompt', args: '(${1:prompt})', detail: 'Get input from the user.'},
+                        { name: 'floor', args: '(${1:number})', detail: 'Get rid of the decimals of a number.'},
+                        { name: 'round', args: '(${1:number})', detail: 'Round a number.'},
+                        { name: 'random', args: '(${1:lowerBound}, ${2:upperBound})', detail: 'Return a random decimal number inbetween two numbers.'},
                     ];
 
                     for (const fn of functions) {
