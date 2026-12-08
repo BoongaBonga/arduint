@@ -2,7 +2,7 @@
   "name": "arduint",
   "displayName": "Arduint",
   "description": "Language support and executing features for the Arduino interpreter language. \nA language to make Arduino accesible to all without having to program using blocks. (We're not babies)",
-  "version": "0.0.4",
+  "version": "0.1.0",
   "icon": "./icons/arduint-dark.png",
   "repository": 
   {
@@ -51,17 +51,22 @@
       },
       {
         "command": "arduint.runProgram",
-        "title": "Arduino Interpreter: Run program",
+        "title": "Arduint: Run program",
         "icon": "$(play)"
       },
       {
+        "command": "arduint.runTerminal",
+        "title": "Arduint: Run in terminal",
+        "icon": "$(terminal)"
+      },
+      {
         "command": "arduint.debugProgram",
-        "title": "Arduino Interpreter: Debug program",
+        "title": "Arduint: Debug program",
         "icon": "$(debug-start)"
       },
       {
         "command": "arduint.stopProgram",
-        "title": "Arduino Interpreter: Stop program",
+        "title": "Arduint: Stop program",
         "icon": "$(stop)"
       },
       {
@@ -78,6 +83,11 @@
       {
         "command": "arduint.runProgram",
         "key": "ctrl+alt+r",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "arduint.runTerminal",
+        "key": "ctrl+alt+t",
         "when": "editorTextFocus"
       },
       {
@@ -100,6 +110,11 @@
         },
         {
           "command": "arduint.debugProgram",
+          "when": "editorLangId == arduint",
+          "group": "navigation"
+        },
+        {
+          "command": "arduint.runTerminal",
           "when": "editorLangId == arduint",
           "group": "navigation"
         },

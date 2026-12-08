@@ -1,4 +1,4 @@
-# arduint README
+# Arduint Language
 
 This extension adds support for the Arduint language into vscode.
 Arduint is a programming language designed specifically to make programming Arduino more accessible to people, while not having to play with blocks like babies.
@@ -26,21 +26,73 @@ To run your program now, simply click on the "run" button in the top-right or pr
 And finally, once you're done with running your program you can press the stop button next to it to close down, or simply press ctrl+C with your cursor focussed on your program document.
 ![close program](images/closeProgram.png)
 
+Or alternatively:
+
+You can just hop into programming with the terminal mode, allowing you to instantly execute your code!
+![terminal mode](images/terminalMode.png)
+
 ## Requirements
 
 Only works on Windows for now.
 
 ## Known Issues
 
-When declaring variables in branch statements (if/else/switch/...), if blocks ('{}') are not used it will lead to parsing errors due to my primitive parser at the moment. This will be fixed in the near future.
+None as of yet.
 
 ## Release Notes
 
-First release, very early and still lots of bugs i assume.
+**`NEW`** Functions: use functions to reuse code!
+
+**`NEW`** Terminal mode:
+Allowing you to use a terminal interface to test out your programs quickly.
+
+**`PATCH`** and an issue with declaring variables inside of places they shouldn't has been patched.
+
+### 0.1.0
+
+- **`NEW` Functions** are here!
+
+  ```js
+  function add(a, b) {
+    return a + b;
+  }
+  ```
+
+- **`NEW` Terminal** mode!
+
+  ```bash
+  > print "Hello, world!"
+  ```
+
+- **`NEW`** Cool **native** functions:
+
+  ```js
+  clock(); // Gets the time in seconds since program start
+  prompt("str"); // Asks the user to input something
+  floor(v); // Floors a value
+  round(v); // Rounds a value
+  clamp(v, lower, upper); // Clamps a value in a range
+  map(v, startL, startU, endL, endU); // Maps a value from one range to another
+  min(a, b); // Returns the minimum
+  max(a, b); // Returns the maximum
+  random(lower, upper); // Returns a random value in a range
+  number(v); // Converts a value to a number
+  string(v); // Converts a value to a string
+  boolean(v); // Converts a value to a boolean
+  error("msg"); // Reports an error
+  ```
 
 ### 0.0.4
 
+Fixed the previous fix 🙃
+
+### 0.0.3
+
 Fixed a critical bug that wouldn't allow you to upload stuff to the Arduino
+
+### 0.0.2
+
+Variable access has improved and some flashing to the arduino of the Arduint VM.
 
 ### 0.0.1
 
@@ -48,24 +100,5 @@ Initial release of Arduint.
 
 - Running VM
 - Basic error detection
-
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-- [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-- Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-- Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-- Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-- [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-- [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
 
 **Enjoy!**

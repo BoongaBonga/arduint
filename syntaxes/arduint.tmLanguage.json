@@ -50,7 +50,7 @@
         },
         {
           "name": "constant.language.boolean.arduint",
-          "match": "\\b([Tt]rue|[Ff]alse|HIGH|[Hh]igh|LOW|[Ll]ow)\\b"
+          "match": "\\b([Tt]rue|[Ff]alse|HIGH|[Hh]igh|LOW|[Ll]ow|[Nn]ull)\\b"
         }
       ]
     },
@@ -60,7 +60,7 @@
     },
     "functions": {
       "name": "support.function.arduint",
-      "match": "\\b([Ss]etPin|[Tt]o|[Rr]eadPin|[Dd]elay|[Pp]rint|prompt|clock|floor|round|random)\\b"
+      "match": "\\b([Ss]etPin|[Tt]o|[Rr]eadPin|[Dd]elay|[Pp]rint|prompt|clock|floor|round|random|clamp|map|min|max|number|string|boolean|error)\\b"
     }
   }
 }

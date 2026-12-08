@@ -50,6 +50,8 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(disposable2);
     let disposable3 = runArduint(context, outputTerminal, 'arduint.debugProgram', ["-mr", "-ds", "-dp", "-dv"], true);
     context.subscriptions.push(disposable3);
+    let disposable4 = runArduint(context, outputTerminal, 'arduint.runTerminal', ["-mr"], true, false);
+    context.subscriptions.push(disposable4);
     context.subscriptions.push(
         vscode.commands.registerCommand('arduint.stopProgram', () => {
             if (!activeProgramProcess) {
@@ -112,6 +114,13 @@ export function activate(context: vscode.ExtensionContext) {
                         { name: 'floor', args: '(${1:number})', detail: 'Get rid of the decimals of a number.'},
                         { name: 'round', args: '(${1:number})', detail: 'Round a number.'},
                         { name: 'random', args: '(${1:lowerBound}, ${2:upperBound})', detail: 'Return a random decimal number inbetween two numbers.'},
+                        { name: 'clamp', args: '(${1:value}, ${2:lower}, ${3:upper})', detail: 'Force a value to be inbetween a range.'},
+                        { name: 'map', args: '(${1:value}, ${2:startLower}, ${3:startUpper}, ${4:endLower}, ${5:endUpper})', detail: 'map a value from one range to another.'},
+                        { name: 'min', args: '(${1:a}, ${2:b})', detail: 'Return the smallest number of two.'},
+                        { name: 'max', args: '(${1:a}, ${2:b})', detail: 'Return the biggest number of two.'},
+                        { name: 'number', args: '(${1:value})', detail: 'Convert a value to a number.'},
+                        { name: 'string', args: '(${1:value})', detail: 'Convert a value to a string.'},
+                        { name: 'boolean', args: '(${1:value})', detail: 'Convert a value to a boolean.'},
                     ];
 
                     for (const fn of functions) {
@@ -136,7 +145,7 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(completionProvider);
 }
 
-function runArduint(context: vscode.ExtensionContext, outputTerminal: AnsiOutputTerminal, command: string, flags: string[], isProgram = false): vscode.Disposable {
+function runArduint(context: vscode.ExtensionContext, outputTerminal: AnsiOutputTerminal, command: string, flags: string[], isProgram = false, fromFile = true): vscode.Disposable {
     return vscode.commands.registerCommand(command, async () => {
         if (isProgram && programRunReserved) {
             vscode.window.showInformationMessage('An Arduint program is already running. Press Ctrl+C to stop it.');
@@ -177,9 +186,11 @@ function runArduint(context: vscode.ExtensionContext, outputTerminal: AnsiOutput
             // Include COM port
             let child;
             if(COMport !== ""){
-                child = cp.spawn(lexerPath, [...flags, filePath, "-p", COMport]);
+                if(fromFile) {child = cp.spawn(lexerPath, [...flags, filePath, "-p", COMport]);}
+                else {child = cp.spawn(lexerPath, [...flags, "-p", COMport]);}
             }else{
-                child = cp.spawn(lexerPath, [...flags, filePath]);
+                if(fromFile) {child = cp.spawn(lexerPath, [...flags, filePath]);}
+                else {child = cp.spawn(lexerPath, [...flags]);}
             }
 
             if (isProgram) {
@@ -227,6 +238,7 @@ function runArduint(context: vscode.ExtensionContext, outputTerminal: AnsiOutput
                 outputTerminal.append(`${error}`);
 
                 stderrBuffer += error;
+                if(fromFile) {diagnoseRuntimeErrors(document, stderrBuffer);}
             });
 
             if (isProgram) {
@@ -246,7 +258,7 @@ function runArduint(context: vscode.ExtensionContext, outputTerminal: AnsiOutput
 
             child.on('close', (code) => {
                 if (isProgram) {
-                    diagnoseRuntimeErrors(document, stderrBuffer);
+                    if (fromFile) {diagnoseRuntimeErrors(document, stderrBuffer);}
                     finishProgramRun(child);
                 }
 
